@@ -1,0 +1,9 @@
+[workspace]
+
+members = [
+  "question_asker",
+  "answer_giver",
+  "otel_config"
+]
+
+[workspace.dependencies]
