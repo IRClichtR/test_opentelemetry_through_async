@@ -6,6 +6,7 @@ edition = "2024"
 [dependencies]
 otel_config = { path = "../otel_config" }
 axum = "0.8.4"
+opentelemetry = { workspace = true }
 tokio = "1.47.1"
 tracing = "0.1.41"
 tracing-subscriber = "0.3.20"

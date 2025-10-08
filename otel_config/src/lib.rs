@@ -1,3 +1,5 @@
+pub mod context;
+
 use opentelemetry::{global};
 use opentelemetry_sdk::{trace::{RandomIdGenerator, Sampler, SdkTracerProvider}, Resource};
 use opentelemetry::trace::TracerProvider;

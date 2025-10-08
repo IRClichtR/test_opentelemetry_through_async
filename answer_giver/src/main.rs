@@ -1,6 +1,6 @@
 use axum::{Json, Router};
 use tokio;
-use otel_config::setup_tracing_logger;
+use otel_config::{context::trace_id_from_trace_parent, setup_tracing_logger};
 use tracing::{info, debug, instrument};
 use serde::{Serialize, Deserialize};
 
@@ -33,10 +33,34 @@ async fn answer_handler(Json(payload): axum::extract::Json<serde_json::Value>) -
         tokio::time::sleep(std::time::Duration::from_millis(100)).await;
 
         match payload["question"].as_str() {
-            Some(q) if q.contains("hello") || q.contains("hi") => "Hello! How can I help you?",
-            Some(q) if q.contains("time") => "It's always time for questions!",
-            Some(q) if q.contains("weather") => "The weather is perfect for asking questions!",
-            _ => "That's an interesting question! I'm still learning.",
+            Some(q) if q.contains("hello") || q.contains("hi") => {
+                let traceparent = payload["traceparent"].as_str().unwrap_or_default();
+                debug!("Extracted traceparent: {}", traceparent);
+                let trace_id = trace_id_from_trace_parent(traceparent);
+                tracing::Span::current().record("trace_id", &format!("{:?}", trace_id));
+                "Hello! How can I he,lp you?"
+            },
+            Some(q) if q.contains("time") => {
+                let traceparent = payload["traceparent"].as_str().unwrap_or_default();
+                debug!("Extracted traceparent: {}", traceparent);
+                let trace_id = trace_id_from_trace_parent(traceparent);
+                tracing::Span::current().record("trace_id", &format!("{:?}", trace_id));
+                "It's always time for questions!"
+            },
+            Some(q) if q.contains("weather") => {
+                let traceparent = payload["traceparent"].as_str().unwrap_or_default();
+                debug!("Extracted traceparent: {}", traceparent);
+                let trace_id = trace_id_from_trace_parent(traceparent);
+                tracing::Span::current().record("trace_id", &format!("{:?}", trace_id));
+                "The weather is perfect for asking questions!"
+            },
+            _ => {
+                let traceparent = payload["traceparent"].as_str().unwrap_or_default();
+                debug!("Extracted traceparent: {}", traceparent);
+                let trace_id = trace_id_from_trace_parent(traceparent);
+                tracing::Span::current().record("trace_id", &format!("{:?}", trace_id));
+                "That's an interesting question! I'm still learning."
+            }
         }
     });
     let answer = handler.await.unwrap_or("Failed to process the request");

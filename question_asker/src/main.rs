@@ -1,4 +1,6 @@
 use otel_config::setup_tracing_logger;
+use otel_config::context::ContextCarrier;
+use opentelemetry::Context;
 use tracing::{instrument, info};
 use reqwest::Client;
 
@@ -26,7 +28,11 @@ async fn ask_question(api_url: &str, question: &str) -> Result<(), Box<dyn std::
     info!("Asking question: {}", question);
     let client = Client::new();
 
-    let payload = serde_json::json!({ "question": question });
+    let context = Context::current();
+    let carrier = ContextCarrier::new_with_current_context(context);
+    let traceparent = carrier.extract_traceparent().unwrap_or_default();
+
+    let payload = serde_json::json!({ "question": question, "traceparent": traceparent });
 
     let response = client
         .post(&format!("{}/answer", api_url))
